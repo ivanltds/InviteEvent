@@ -1,6 +1,6 @@
 {
   "name": "invite-app",
-  "version": "0.3.16",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -14,12 +14,10 @@
     "test:e2e:ui": "playwright test --ui",
     "test:ai": "npx -y tsx tests/ai/pipeline_evaluator.ts",
     "migrate": "node scripts/migrate.js",
-    "manage": "node scripts/aiox-project-cli.js",
-    "check:stripe": "node scripts/check-stripe.js"
+    "manage": "node scripts/aiox-project-cli.js"
   },
   "dependencies": {
     "@hcaptcha/react-hcaptcha": "^2.2.0",
-    "@stripe/stripe-js": "^9.1.0",
     "@supabase/supabase-js": "^2.101.1",
     "@vercel/analytics": "^2.0.1",
     "chart.js": "^4.5.1",
@@ -39,8 +37,7 @@
     "react-chartjs-2": "^5.3.1",
     "react-dom": "19.0.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1",
-    "stripe": "^22.0.1"
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.59.1",

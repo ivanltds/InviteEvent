@@ -68,9 +68,8 @@ Crie um arquivo `.env` ou `.env.local` na raiz baseado no `.env.example`.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave JWT pública | **Crítico** |
 | `SUPABASE_SERVICE_ROLE_KEY` | Acesso master administrativo (bypass RLS) | **Crítico** (Backend) |
 | `DATABASE_URL` | Connection String Postgres direto para Migrations | Opcional (CLI) |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Public Key para formulários de pagamento | Opcional |
-| `STRIPE_SECRET_KEY` | Processamento financeiro e geração de intents | Opcional |
-| `STRIPE_WEBHOOK_SECRET` | Escuta de confirmações de transações Stripe | Opcional |
+| `MERCADOPAGO_ACCESS_TOKEN` | Cobrança da taxa de ativação (Checkout Pro) | Opcional |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Validação das notificações do Mercado Pago | Opcional |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Bucket de fotos do Mural e Presentes | **Crítico** |
 | `OPENAI_API_KEY` | Chave de processamento para o Agente MCDA de Auto-cura | **Crítico** (Fase Autônoma) |
 | `MAGALU_STORE_NAME` | Nome da loja parceira no Magazine Luiza | Opcional |

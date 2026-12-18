@@ -4,13 +4,13 @@ import type { NextConfig } from "next";
 // nada é bloqueado. Validar em uso real antes de tornar obrigatória.
 const cspReportOnly = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.cloudinary.com https://hcaptcha.com https://*.hcaptcha.com https://va.vercel-scripts.com https://js.stripe.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.cloudinary.com https://hcaptcha.com https://*.hcaptcha.com https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://hcaptcha.com https://*.hcaptcha.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
   "connect-src 'self' data: blob: https: wss://*.supabase.co",
-  "frame-src 'self' https://*.google.com https://*.cloudinary.com https://hcaptcha.com https://*.hcaptcha.com https://js.stripe.com",
+  "frame-src 'self' https://*.google.com https://*.cloudinary.com https://hcaptcha.com https://*.hcaptcha.com",
   "object-src 'none'",
   "base-uri 'self'",
 ].join('; ');

@@ -35,14 +35,14 @@ test.describe('Ativação de Evento (US-043)', () => {
   test('Deve redirecionar para checkout ao clicar em ativar', async ({ page }) => {
     const activateBtn = page.getByRole('button', { name: 'Ativar Site Agora' });
     
-    // O checkout no ambiente de teste deve disparar o MOCK (se sk_test_fake for usado ou STRIPE_SECRET_KEY faltar)
+    // O checkout no ambiente de teste deve disparar o MOCK (ALLOW_MOCK_CHECKOUT=true)
     // Se for mock, ele redireciona de volta para o dashboard com ?payment=success&mock=true
     await activateBtn.click();
     
     // Esperar a resposta do redirecionamento
     // Se for mock, volta para o dashboard
-    // Se for stripe real, vai para checkout.stripe.com
-    await page.waitForURL(/.*(checkout\.stripe\.com|dashboard\?payment=success).*/, { timeout: 30000 });
+    // Se for pagamento real, vai para o Mercado Pago
+    await page.waitForURL(/.*(mercadopago\.com|dashboard\?payment=success).*/, { timeout: 30000 });
     
     const currentUrl = page.url();
     if (currentUrl.includes('payment=success')) {
@@ -50,8 +50,8 @@ test.describe('Ativação de Evento (US-043)', () => {
       await expect(page.getByText('Site Ativo')).toBeVisible({ timeout: 15000 });
       await expect(page.locator('[class*="activationBanner"]')).not.toBeVisible();
     } else {
-      // Se foi para o stripe, apenas valida a URL
-      expect(currentUrl).toContain('checkout.stripe.com');
+      // Se foi para o Mercado Pago, apenas valida a URL
+      expect(currentUrl).toContain('mercadopago.com');
     }
   });
 

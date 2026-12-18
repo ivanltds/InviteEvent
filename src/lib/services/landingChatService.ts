@@ -1,5 +1,5 @@
 import { OpenAI } from 'openai';
-import { getSupabaseServerClient } from '@/lib/supabase-server';
+import { getSupabaseAdminClient } from '@/lib/supabase-server';
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY || 'NO_KEY',
@@ -44,7 +44,7 @@ interface UtmParams {
 
 export const LandingChatService = {
   async getOrCreateLead(sessionId: string, utm?: UtmParams) {
-    const supabase = await getSupabaseServerClient();
+    const supabase = getSupabaseAdminClient();
 
     const { data: existing } = await supabase
       .from('landing_leads')
@@ -71,7 +71,7 @@ export const LandingChatService = {
 
   /** Últimas `limit` mensagens em ordem cronológica, ANTES da mensagem atual do usuário (essa é adicionada separadamente na chamada à OpenAI). */
   async getHistory(leadId: string, limit = 10): Promise<ChatMessage[]> {
-    const supabase = await getSupabaseServerClient();
+    const supabase = getSupabaseAdminClient();
     const { data } = await supabase
       .from('landing_chat_mensagens')
       .select('role, conteudo')
@@ -85,7 +85,7 @@ export const LandingChatService = {
   },
 
   async saveMessage(leadId: string, role: 'user' | 'assistant', conteudo: string) {
-    const supabase = await getSupabaseServerClient();
+    const supabase = getSupabaseAdminClient();
     await supabase.from('landing_chat_mensagens').insert([{ lead_id: leadId, role, conteudo }]);
   },
 
@@ -95,7 +95,7 @@ export const LandingChatService = {
     if (whatsapp) updates.whatsapp = whatsapp;
     if (Object.keys(updates).length === 0) return;
 
-    const supabase = await getSupabaseServerClient();
+    const supabase = getSupabaseAdminClient();
     await supabase.from('landing_leads').update(updates).eq('session_id', sessionId);
   },
 

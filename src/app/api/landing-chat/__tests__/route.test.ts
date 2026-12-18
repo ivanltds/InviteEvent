@@ -1,6 +1,6 @@
 import { POST, GET } from '../route';
 import { LandingChatService } from '@/lib/services/landingChatService';
-import { getSupabaseServerClient } from '@/lib/supabase-server';
+import { getSupabaseAdminClient } from '@/lib/supabase-server';
 
 jest.mock('next/server', () => ({
   NextResponse: {
@@ -16,7 +16,7 @@ jest.mock('@/lib/services/landingChatService', () => ({
 }));
 
 jest.mock('@/lib/supabase-server', () => ({
-  getSupabaseServerClient: jest.fn(),
+  getSupabaseAdminClient: jest.fn(),
 }));
 
 function makeRequest(body: unknown): Request {
@@ -69,6 +69,29 @@ describe('POST /api/landing-chat', () => {
     expect(LandingChatService.processMessage).toHaveBeenCalledWith('s1', 'Quero saber mais', undefined);
   });
 
+  it('responde 429 sem chamar a IA quando o IP excede o limite', async () => {
+    (LandingChatService.processMessage as jest.Mock).mockResolvedValue({ response: 'ok', leadId: 'l' });
+    const send = async () => {
+      const req = {
+        json: async () => ({ sessionId: 's1', message: 'oi' }),
+        headers: { get: (n: string) => (n === 'x-real-ip' ? '203.0.113.9' : null) },
+      } as unknown as Request;
+      return asMockResponse(await POST(req));
+    };
+    for (let i = 0; i < 40; i++) expect((await send()).status).toBe(200);
+    expect((await send()).status).toBe(429);
+    expect(LandingChatService.processMessage).toHaveBeenCalledTimes(40);
+  });
+
+  it('responde 429 quando o teto diário foi atingido', async () => {
+    (getSupabaseAdminClient as jest.Mock).mockReturnValueOnce({
+      from: () => ({ select: () => ({ eq: () => ({ gte: async () => ({ count: 1000 }) }) }) }),
+    });
+    const res = asMockResponse(await POST(makeRequest({ sessionId: 's1', message: 'oi' })));
+    expect(res.status).toBe(429);
+    expect(LandingChatService.processMessage).not.toHaveBeenCalled();
+  });
+
   it('retorna 500 amigável se o serviço lançar erro', async () => {
     (LandingChatService.processMessage as jest.Mock).mockRejectedValue(new Error('boom'));
 
@@ -95,7 +118,7 @@ describe('GET /api/landing-chat', () => {
   });
 
   it('retorna lista vazia quando a sessão não tem lead criado ainda', async () => {
-    (getSupabaseServerClient as jest.Mock).mockResolvedValue({
+    (getSupabaseAdminClient as jest.Mock).mockReturnValue({
       from: jest.fn(() => ({
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
@@ -110,7 +133,7 @@ describe('GET /api/landing-chat', () => {
 
   it('retorna o histórico de mensagens do lead da sessão', async () => {
     const mensagens = [{ role: 'user', conteudo: 'oi', created_at: '2026-01-01' }];
-    (getSupabaseServerClient as jest.Mock).mockResolvedValue({
+    (getSupabaseAdminClient as jest.Mock).mockReturnValue({
       from: jest.fn((table: string) => {
         if (table === 'landing_leads') {
           return {

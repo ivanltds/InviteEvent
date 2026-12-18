@@ -84,6 +84,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: true, data: affinityData });
   } catch (error: any) {
     console.error('Error fetching FOMO data:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Não foi possível carregar os destaques.' }, { status: 500 });
   }
 }

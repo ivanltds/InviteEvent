@@ -17,6 +17,12 @@ export default function DashboardPage() {
   const [stats, setStats] = useState({ totalConvites: 0, totalConfirmados: 0, totalPessoasPossiveis: 0, valorPresentes: 0 });
   const [recentRSVPs, setRecentRSVPs] = useState<any[]>([]);
   const [activating, setActivating] = useState(false);
+  const [paymentPending, setPaymentPending] = useState(false);
+
+  // Volta do Mercado Pago com o pagamento ainda em análise.
+  useEffect(() => {
+    setPaymentPending(new URLSearchParams(window.location.search).get('payment') === 'pending');
+  }, []);
 
   // Estados para Gestão Centralizada (Antigo EventosManager)
   const [userRolesMap, setUserRolesMap] = useState<Record<string, string>>({});
@@ -418,7 +424,11 @@ export default function DashboardPage() {
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4.5 16.5c-1.5 1.26-2 2.6-2 2.6s1.34-.5 2.6-2"></path><path d="M8 13l5 5"></path><path d="M18.5 5.5c-2.5-2.5-6.5-2.5-9 0l-6.5 6.5c-1 1-1 2.5 0 3.5l2 2c1 1 2.5 1 3.5 0l6.5-6.5c2.5-2.5 2.5-6.5 0-9z"></path><path d="M15.5 8.5c2.5 2.5 6.5 2.5 9 0l.5-.5c1-1 1-2.5 0-3.5l-2-2c-1-1-2.5-1-3.5 0l-.5.5z"></path></svg>
               Seu site está quase pronto para os convidados!
             </h3>
-            <p>Ative agora para liberar o RSVP online, lista de presentes e o acesso público ao seu convite digital.</p>
+            <p>
+              {paymentPending
+                ? 'Estamos aguardando a confirmação do seu pagamento. Se você já pagou, não pague de novo: atualize esta página em alguns minutos.'
+                : 'Ative agora para liberar o RSVP online, lista de presentes e o acesso público ao seu convite digital.'}
+            </p>
           </div>
           <button 
             onClick={handleActivate} 

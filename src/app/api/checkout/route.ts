@@ -1,11 +1,7 @@
 import { NextResponse } from 'next/server';
-import Stripe from 'stripe';
 import { cookies } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_fake', {
-  apiVersion: '2023-10-16' as any,
-});
+import { criarCheckoutAtivacao } from '@/lib/payments/mercadoPago';
 
 export async function POST(req: Request) {
   try {
@@ -26,8 +22,6 @@ export async function POST(req: Request) {
 
     const { data: { user } } = await supabase.auth.getUser(token);
     if (!user) return NextResponse.json({ error: 'Nao autorizado' }, { status: 401 });
-    const uid = user.id;
-    const uemail = user.email || '';
 
     // Correção de 20/09/2026: garante que quem está pagando é de fato
     // organizador do evento que será ativado — antes, o eventoId do corpo
@@ -41,8 +35,8 @@ export async function POST(req: Request) {
 
     // Correção de 20/09/2026 (docs/analise/01-seguranca.md, SEG-crítico /
     // docs/analise/03-testes.md, TST-02): esta rota ativava o evento como
-    // pago sem nenhuma cobrança real sempre que STRIPE_SECRET_KEY estivesse
-    // ausente — que é exatamente o estado da Vercel de produção hoje. Isso
+    // pago sem nenhuma cobrança real sempre que a chave de pagamento
+    // estivesse ausente. Isso
     // liberava a licença de graça para qualquer pessoa. O "modo mock" só é
     // permitido agora fora de produção e com uma flag explícita, nunca
     // inferido da falta de uma chave.
@@ -59,42 +53,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ url: `${baseUrl}/admin/dashboard?payment=success&mock=true` });
     }
 
-    if (!process.env.STRIPE_SECRET_KEY) {
-      console.error('[Checkout] STRIPE_SECRET_KEY não configurada — recusando ativar evento sem pagamento real.');
+    if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
+      console.error('[Checkout] MERCADOPAGO_ACCESS_TOKEN não configurado — recusando ativar evento sem pagamento real.');
       return NextResponse.json(
         { error: 'Pagamento indisponível no momento. Tente novamente mais tarde.' },
         { status: 503 }
       );
     }
 
-    const checkoutSession = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      line_items: [
-        {
-          price_data: {
-            currency: 'brl',
-            product_data: {
-              name: 'Licença Celebraê - Evento Ilimitado',
-              description: 'Ativação do RSVP online e recursos premium',
-            },
-            unit_amount: 50, // Mínimo permitido pelo Stripe: R$ 0.50 para Testes
-          },
-          quantity: 1,
-        },
-      ],
-      mode: 'payment',
-      customer_email: uemail || undefined,
-      billing_address_collection: 'required',
-      metadata: {
-        eventoId: eventoId,
-        userId: uid
-      },
-      success_url: `${baseUrl}/admin/dashboard?payment=success`,
-      cancel_url: `${baseUrl}/admin/pagamentos?payment=cancel`,
-    });
+    // Evita cobrar duas vezes por um evento que já está ativo.
+    const { data: evento } = await supabase.from('eventos').select('is_active').eq('id', eventoId).maybeSingle();
+    if (evento?.is_active) {
+      return NextResponse.json({ error: 'Este evento já está ativo.' }, { status: 409 });
+    }
 
-    return NextResponse.json({ url: checkoutSession.url });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    const url = await criarCheckoutAtivacao({ eventoId, email: user.email, baseUrl });
+    return NextResponse.json({ url });
+  } catch (err) {
+    console.error('[Checkout] Erro ao iniciar pagamento:', err);
+    return NextResponse.json({ error: 'Não foi possível iniciar o pagamento. Tente novamente.' }, { status: 500 });
   }
 }

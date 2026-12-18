@@ -681,11 +681,13 @@ export default function PresentesPage() {
   };
 
   const pixPayload = useMemo(() => {
-    if (totalCartValue === 0) return '';
+    // Sem chave cadastrada pelo casal não há para quem pagar: nunca usar
+    // uma chave de fallback (mesma regra da gravata).
+    if (totalCartValue === 0 || !config?.pix_chave) return '';
     return generatePixPayload(
-      config?.pix_chave || 'layysllafabiana@gmail.com',
-      config?.pix_nome || 'Layslla Fabiana',
-      (config?.pix_tipo || 'email') as 'cpf' | 'cnpj' | 'email' | 'telefone' | 'aleatoria',
+      config.pix_chave,
+      config.pix_nome || 'CASAMENTO',
+      (config.pix_tipo || 'aleatoria') as 'cpf' | 'cnpj' | 'email' | 'telefone' | 'aleatoria',
       'SAO PAULO',
       totalCartValue
     );

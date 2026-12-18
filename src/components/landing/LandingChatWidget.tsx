@@ -103,7 +103,7 @@ export default function LandingChatWidget() {
         body: JSON.stringify({ sessionId, message: text, utm: getUtmParams() }),
       });
       const data = await res.json();
-      const reply = data.success && data.response ? data.response : 'Desculpa, não consegui responder agora. Tenta de novo em instantes?';
+      const reply = data.success && data.response ? data.response : res.status === 429 && data.error ? data.error : 'Desculpa, não consegui responder agora. Tenta de novo em instantes?';
       setMessages(prev => [...prev, { id: `reply-${Date.now()}`, role: 'assistant', content: reply }]);
     } catch (err) {
       console.error('Erro ao enviar mensagem do chat da landing:', err);

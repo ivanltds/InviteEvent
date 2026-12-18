@@ -46,7 +46,9 @@ export default function PaymentSelector({
       </div>
 
       <div className={styles.content}>
-        {method === 'pix' ? (
+        {method === 'pix' && !pixPayload && total > 0 ? (
+          <p role="status">O casal ainda não cadastrou a chave PIX. Fale com os noivos antes de enviar o presente.</p>
+        ) : method === 'pix' ? (
           <PixPanel
             pixPayload={pixPayload}
             onCopy={onPixCopy}
@@ -56,7 +58,7 @@ export default function PaymentSelector({
           />
         ) : (
           <div className={styles.stripeArea}>
-            <p>Integração com Stripe em breve...</p>
+            <p>Pagamento com cartão em breve...</p>
             <div className={styles.stripeMock}>
               <div className={styles.cardInputMock}></div>
               <button className={styles.payBtn} disabled style={{ backgroundColor: accentColor }}>

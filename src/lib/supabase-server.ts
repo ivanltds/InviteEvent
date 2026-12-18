@@ -2,12 +2,12 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies, headers } from 'next/headers';
 
 /**
- * Cria um cliente Supabase robusto para uso em API Routes ou Server Components.
+ * Cliente Supabase com a sessão do usuário (ou anônimo, se não houver).
+ * Sempre usa a anon key, então o RLS vale em todos os casos.
  */
 export const getSupabaseServerClient = async (req?: { headers: { get: (name: string) => string | null } }) => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   
   const cookieStore = await cookies();
   const headerStore = req?.headers || (await headers());
@@ -37,6 +37,20 @@ export const getSupabaseServerClient = async (req?: { headers: { get: (name: str
     console.warn('[getSupabaseServerClient] Nenhuma sessão detectada. Operando como Anon.');
   }
   
-  const key = supabaseServiceKey || supabaseAnonKey;
-  return createClient(supabaseUrl, key, options);
+  return createClient(supabaseUrl, supabaseAnonKey, options);
+}
+
+/**
+ * Cliente administrativo: IGNORA o RLS. Usar só no servidor e apenas quando
+ * a própria rota restringe os dados acessados (ex.: chat da landing, que
+ * filtra por session_id). Nunca carrega a sessão do usuário.
+ */
+export const getSupabaseAdminClient = () => {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY não configurada.');
+  }
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }

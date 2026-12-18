@@ -13,11 +13,11 @@ jest.mock('openai', () => {
 });
 
 jest.mock('@/lib/supabase-server', () => ({
-  getSupabaseServerClient: jest.fn(),
+  getSupabaseAdminClient: jest.fn(),
 }));
 
 import { LandingChatService } from '../landingChatService';
-import { getSupabaseServerClient } from '@/lib/supabase-server';
+import { getSupabaseAdminClient } from '@/lib/supabase-server';
 const mockCreate = (jest.requireMock('openai') as { __mockCreate: jest.Mock }).__mockCreate;
 
 /** Chain mínima e genérica que cobre os métodos usados pelo serviço, com um valor terminal configurável. */
@@ -63,7 +63,7 @@ describe('LandingChatService', () => {
     it('retorna o lead existente sem criar um novo', async () => {
       const existing = { id: 'lead-1', session_id: 's1' };
       const from = jest.fn(() => createChain({ data: existing, error: null }));
-      (getSupabaseServerClient as jest.Mock).mockResolvedValue({ from });
+      (getSupabaseAdminClient as jest.Mock).mockReturnValue({ from });
 
       const lead = await LandingChatService.getOrCreateLead('s1');
 
@@ -77,7 +77,7 @@ describe('LandingChatService', () => {
         .fn()
         .mockReturnValueOnce(createChain({ data: null, error: null })) // select/maybeSingle: não encontrou
         .mockReturnValueOnce(createChain({ data: created, error: null })); // insert/select/single
-      (getSupabaseServerClient as jest.Mock).mockResolvedValue({ from });
+      (getSupabaseAdminClient as jest.Mock).mockReturnValue({ from });
 
       const lead = await LandingChatService.getOrCreateLead('s2', { source: 'google', medium: 'cpc', campaign: 'lancamento' });
 
@@ -93,7 +93,7 @@ describe('LandingChatService', () => {
         { role: 'user', conteudo: 'pergunta 1' },
       ]; // vem em ordem desc (mais novo primeiro)
       const from = jest.fn(() => createChain({ data: rows, error: null }));
-      (getSupabaseServerClient as jest.Mock).mockResolvedValue({ from });
+      (getSupabaseAdminClient as jest.Mock).mockReturnValue({ from });
 
       const history = await LandingChatService.getHistory('lead-1', 10);
 
@@ -107,7 +107,7 @@ describe('LandingChatService', () => {
   describe('captureContact', () => {
     it('não faz update se nenhum dado foi fornecido', async () => {
       const from = jest.fn();
-      (getSupabaseServerClient as jest.Mock).mockResolvedValue({ from });
+      (getSupabaseAdminClient as jest.Mock).mockReturnValue({ from });
 
       await LandingChatService.captureContact('s1');
 
@@ -117,7 +117,7 @@ describe('LandingChatService', () => {
     it('atualiza só os campos fornecidos', async () => {
       const chain = createChain({ data: null, error: null });
       const from = jest.fn(() => chain);
-      (getSupabaseServerClient as jest.Mock).mockResolvedValue({ from });
+      (getSupabaseAdminClient as jest.Mock).mockReturnValue({ from });
 
       await LandingChatService.captureContact('s1', 'a@b.com');
 
@@ -132,7 +132,7 @@ describe('LandingChatService', () => {
       const chain = createChain({ data: lead, error: null });
       chain.limit = jest.fn(() => Promise.resolve({ data: history, error: null }));
       const fromImpl = jest.fn(() => chain);
-      (getSupabaseServerClient as jest.Mock).mockResolvedValue({ from: fromImpl });
+      (getSupabaseAdminClient as jest.Mock).mockReturnValue({ from: fromImpl });
       return fromImpl;
     }
 

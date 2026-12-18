@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CURSIVE_FONTS } from '@/lib/constants/fonts';
+import { sanitizeCardPhotoUrl } from '@/lib/utils/cardPhoto';
 
 /**
  * Gera dinamicamente o cartão de preview do convite (nomes do casal em
@@ -393,7 +394,8 @@ export async function GET(request: Request) {
   const noiva = (searchParams.get('noiva') || 'Noiva').slice(0, 60);
   const noivo = (searchParams.get('noivo') || 'Noivo').slice(0, 60);
   const data = (searchParams.get('data') || '').slice(0, 60);
-  const foto = searchParams.get('foto') || '';
+  // Domínio fora da lista: o cartão sai sem foto, sem erro.
+  const foto = sanitizeCardPhotoUrl(searchParams.get('foto'));
   const accentColor = searchParams.get('cor') || '#8a6d3b';
   const templateParam = searchParams.get('template');
   const template: CardTemplate = isCardTemplate(templateParam) ? templateParam : 'classico';

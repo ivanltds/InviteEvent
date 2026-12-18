@@ -1,0 +1,18 @@
+.page { padding: 2.5rem; width: 100%; max-width: 760px; }
+.title { font-family: var(--font-serif); font-size: 2.2rem; font-weight: 700; color: var(--admin-header-text); margin-bottom: 0.2rem; }
+.subtitle { color: var(--admin-text-secondary); font-size: 0.9rem; margin-bottom: 2rem; }
+.card { background: var(--admin-card-bg); border: 1px solid var(--admin-input-border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
+.card h2 { font-size: 1.1rem; color: var(--admin-text-primary); margin-bottom: 0.35rem; }
+.card p { color: var(--admin-text-secondary); font-size: 0.875rem; line-height: 1.5; margin-bottom: 1rem; }
+.fields { display: flex; flex-wrap: wrap; gap: 1rem; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; flex: 1 1 180px; max-width: 260px; font-size: 0.85rem; font-weight: 600; color: var(--admin-text-primary); }
+.field input, .field select { font: inherit; font-size: 1rem; font-weight: 400; padding: 0.7rem 0.85rem; border: 1px solid var(--admin-input-border); border-radius: 8px; background: var(--admin-input-bg); color: var(--admin-input-text); }
+.card .notice { background: #fffbeb; color: #92400e; border-radius: 8px; padding: 0.7rem 0.85rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.save { background: var(--admin-accent); color: #000; border: none; border-radius: 8px; padding: 0.85rem 1.5rem; font-weight: 700; cursor: pointer; }
+.save:hover:not(:disabled) { background: var(--admin-accent-hover); }
+.save:disabled { opacity: 0.6; cursor: not-allowed; }
+.ok { color: #047857; font-size: 0.9rem; }
+.error { color: #b91c1c; font-size: 0.9rem; }
+.updated { color: var(--admin-text-secondary); font-size: 0.8rem; margin-top: 1rem; }
+@media (max-width: 640px) { .page { padding: 1.25rem; } .title { font-size: 1.7rem; } .field { max-width: none; } }

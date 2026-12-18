@@ -17,6 +17,7 @@ export default function Sidebar() {
   const isGlobalPlatformRoute = 
     pathname.startsWith('/admin/suporte') || 
     pathname.startsWith('/admin/pagamentos') || 
+    pathname.startsWith('/admin/taxas') || 
     pathname.startsWith('/admin/catalogo') || 
     pathname.startsWith('/admin/intelligence');
 
@@ -91,6 +92,12 @@ export default function Sidebar() {
       path: '/admin/pagamentos', 
       icon: <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>,
       show: isOwner || isMaster
+    },
+    {
+      name: 'Taxas',
+      path: '/admin/taxas',
+      icon: <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>,
+      show: isMaster
     },
     { 
       name: 'Suporte', 

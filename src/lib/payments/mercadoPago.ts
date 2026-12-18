@@ -1,9 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getSupabaseAdminClient } from '@/lib/supabase-server';
 
-/** Taxa única de ativação do evento, em reais. */
-export const TAXA_ATIVACAO = 29.99;
-
 const API_URL = 'https://api.mercadopago.com';
 const REF_PREFIX = 'ativacao:';
 
@@ -30,10 +27,24 @@ async function chamarApi<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+/** Taxa de ativação em reais, definida pelo master em /admin/taxas. */
+export async function obterTaxaAtivacao(): Promise<number> {
+  const { data, error } = await getSupabaseAdminClient()
+    .from('configuracao_taxas')
+    .select('taxa_ativacao')
+    .eq('id', 1)
+    .single();
+  const taxa = Number(data?.taxa_ativacao);
+  // Sem valor válido, não cobra: melhor falhar do que cobrar errado.
+  if (error || !(taxa > 0)) throw new Error(`Taxa de ativação indisponível: ${error?.message ?? 'valor inválido'}`);
+  return taxa;
+}
+
 /** Cria o Checkout Pro da taxa de ativação e devolve a URL de pagamento. */
 export async function criarCheckoutAtivacao(params: { eventoId: string; email?: string; baseUrl: string }): Promise<string> {
   const { eventoId, email, baseUrl } = params;
   const retorno = `${baseUrl}/api/checkout/retorno`;
+  const taxa = await obterTaxaAtivacao();
 
   const preferencia = await chamarApi<{ init_point: string }>('/checkout/preferences', {
     method: 'POST',
@@ -44,12 +55,12 @@ export async function criarCheckoutAtivacao(params: { eventoId: string; email?: 
           title: 'Licença Celebraê - Ativação do evento',
           quantity: 1,
           currency_id: 'BRL',
-          unit_price: TAXA_ATIVACAO,
+          unit_price: taxa,
         },
       ],
       ...(email ? { payer: { email } } : {}),
       external_reference: `${REF_PREFIX}${eventoId}`,
-      metadata: { valor_taxa: TAXA_ATIVACAO },
+      metadata: { valor_taxa: taxa },
       // PIX e cartão: sem boleto ("ticket") nem pagamento em caixa ("atm").
       payment_methods: { excluded_payment_types: [{ id: 'ticket' }, { id: 'atm' }] },
       back_urls: { success: retorno, pending: retorno, failure: `${baseUrl}/admin/pagamentos?payment=cancel` },
@@ -104,8 +115,8 @@ export async function processarPagamentoAtivacao(paymentId: string): Promise<'at
 
   // O valor cobrado na criação vem no metadata, então mudar o preço não
   // invalida pagamentos que já estavam em andamento.
-  const valorEsperado = pagamento.metadata?.valor_taxa ?? TAXA_ATIVACAO;
-  if (pagamento.currency_id !== 'BRL' || pagamento.transaction_amount < valorEsperado) {
+  const valorEsperado = pagamento.metadata?.valor_taxa;
+  if (!valorEsperado || pagamento.currency_id !== 'BRL' || pagamento.transaction_amount < valorEsperado) {
     console.error(`[Mercado Pago] Pagamento ${pagamento.id} com valor divergente; evento não ativado.`);
     return 'ignorado';
   }
